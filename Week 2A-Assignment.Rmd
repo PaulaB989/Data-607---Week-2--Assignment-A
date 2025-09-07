@@ -1,0 +1,43 @@
+---
+title: "Movie Ratings - Week 2A Assignment"
+author: "Paula Brown"
+date: "`r Sys.Date()`"
+output: pdf_document
+---
+
+## Install and load necessary packages
+
+```{r choose-CRAN-Mirror, echo=TRUE}
+options(repos = c(CRAN = "https://cran.rstudio.com"))
+```
+```{r init, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+```{r init2, echo=TRUE}
+req_packages <- c("DBI","RMySQL","dplyr","dbplyr","knitr")
+
+for (pkg in req_packages) {
+  if (!require(pkg, character.only = TRUE)) {
+    message(paste("Installing package:", pkg))
+    install.packages(pkg, dependencies = TRUE)
+  } else {
+    message(paste(pkg, " already installed."))
+  }
+  library(pkg, character.only = TRUE)
+}
+```
+```{r db-connection , echo = FALSE, message = FALSE, warning = FALSE}
+databaseconnect <- dbConnect(
+  RMySQL::MySQL(),
+  dbname   = Sys.getenv("DB_NAME"),
+  host     = Sys.getenv("DB_HOST"),     
+  port     = 3306,                    
+  user     = Sys.getenv("DB_USER"),
+  password = Sys.getenv("DB_PASSWORD")
+)
+```
+```{r select-from-DB}
+ dbGetQuery(databaseconnect,"select `id` as 'Movie ID', `title` as 'Title', 
+           CASE WHEN `rating` IS NULL THEN 'Not Rated' ELSE `rating` END AS 'Movie Rating',
+          `Surveyor ID`, `Surveyor First Name`, `Surveyor Last Name`, `Surveyor Age`  from movie_ratings_r_data_frame")
+```
